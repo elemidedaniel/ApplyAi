@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-violet:        #7C3AED;
+  --color-violet-light:  #8B5CF6;
+  --color-violet-dim:    #4C1D95;
+  --color-base:          #080B14;
+  --color-surface:       #0F1320;
+  --color-surface-2:     #161C2E;
+  --color-surface-3:     #1E2538;
+  --color-border:        #1E2538;
+  --color-border-2:      #2A3148;
+  --color-text-1:        #F1F4FD;
+  --color-text-2:        #8892AA;
+  --color-text-3:        #4A5468;
+  --color-green:         #10B981;
+  --color-amber:         #F59E0B;
+  --color-rose:          #F43F5E;
+  --color-sky:           #38BDF8;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #080B14;
+  color: #F1F4FD;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: "JetBrains Mono", monospace !important; }
+.fade-up { animation: fadeUp 0.22s ease both; }
+.glow-violet { box-shadow: 0 0 28px rgba(124,58,237,0.4); }
+.glow-green  { box-shadow: 0 0 24px rgba(16,185,129,0.35); }
+.pulse-slow  { animation: pulse-slow 2s ease-in-out infinite; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0);    }
+}
+@keyframes pulse-slow {
+  0%,100% { opacity:1; }
+  50%     { opacity:0.45; }
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.spin { animation: spin 0.8s linear infinite; }
