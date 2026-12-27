@@ -1,7 +1,6 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { StoreProvider } from "./store/useAppStore.jsx";
-import Sidebar from "./components/layout/Sidebar.jsx";
-import TopBar  from "./components/layout/TopBar.jsx";
+import Shell from "./components/Shell.jsx";
 
 import DashboardPage   from "./pages/DashboardPage.jsx";
 import ResumePage      from "./pages/ResumeAnalyzerPage.jsx";
@@ -17,26 +16,20 @@ export default function App() {
   return (
     <StoreProvider>
       <BrowserRouter>
-        {/* Sidebar — ID used by index.html CSS for fixed positioning */}
-        <Sidebar />
-
-        {/* Main — ID used by index.html CSS for margin-left offset */}
-        <div id="app-main">
-          <TopBar />
-          <main id="app-content">
-            <Routes>
-              <Route path="/"             element={<DashboardPage />}   />
-              <Route path="/resume"       element={<ResumePage />}      />
-              <Route path="/match"        element={<MatchPage />}       />
-              <Route path="/cover-letter" element={<CoverLetterPage />} />
-              <Route path="/interview"    element={<InterviewPage />}   />
-              <Route path="/linkedin"     element={<LinkedInPage />}    />
-              <Route path="/salary"       element={<SalaryPage />}      />
-              <Route path="/skill-gap"    element={<SkillGapPage />}    />
-              <Route path="/tracker"      element={<TrackerPage />}     />
-            </Routes>
-          </main>
-        </div>
+        <Shell>
+          <Routes>
+            <Route path="/"             element={<DashboardPage />}   />
+            <Route path="/resume"       element={<ResumePage />}      />
+            <Route path="/match"        element={<MatchPage />}       />
+            <Route path="/cover-letter" element={<CoverLetterPage />} />
+            <Route path="/interview"    element={<InterviewPage />}   />
+            <Route path="/linkedin"     element={<LinkedInPage />}    />
+            <Route path="/salary"       element={<SalaryPage />}      />
+            <Route path="/skill-gap"    element={<SkillGapPage />}    />
+            <Route path="/tracker"      element={<TrackerPage />}     />
+            <Route path="*"             element={<Navigate to="/" replace />} />
+          </Routes>
+        </Shell>
       </BrowserRouter>
     </StoreProvider>
   );

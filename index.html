@@ -2,70 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ApplyAI — Your Job Application Copilot</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-    <style>
-      /* ── Core layout — written here so Tailwind never intercepts it ── */
-      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-      #app-sidebar {
-        position: fixed;
-        top: 0; left: 0;
-        width: 224px;
-        height: 100vh;
-        z-index: 40;
-        display: flex;
-        flex-direction: column;
-        background: #0F1320;
-        border-right: 1px solid #1E2538;
-        overflow-y: auto;
-      }
-
-      #app-main {
-        margin-left: 224px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        min-width: 0;
-      }
-
-      #app-topbar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 28px;
-        background: rgba(8,11,20,0.95);
-        border-bottom: 1px solid #1E2538;
-        backdrop-filter: blur(12px);
-      }
-
-      #app-content {
-        flex: 1;
-        padding: 28px;
-        overflow-x: hidden;
-      }
-
-      /* Mobile: hide sidebar, remove margin */
-      @media (max-width: 1023px) {
-        #app-sidebar { display: none; }
-        #app-main    { margin-left: 0; }
-        #app-topbar  { padding: 0 16px; }
-        #app-content { padding: 16px; }
-      }
-
-      /* Scrollbar */
-      ::-webkit-scrollbar { width: 4px; height: 4px; }
-      ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: #2A3148; border-radius: 4px; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Compare your resume with a job post, then tailor it, write the cover letter and prepare for the interview." />
+    <meta name="theme-color" content="#eceff3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#11161e" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>ApplyAI: your job application copilot</title>
   </head>
   <body>
     <div id="root"></div>

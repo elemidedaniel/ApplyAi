@@ -2,15 +2,19 @@
 // Runs entirely in the browser — no server, no upload, no cost.
 // pdfjs-dist must be installed: npm install pdfjs-dist
 
-import * as pdfjs from "pdfjs-dist";
-
-// Point the worker at the bundled worker file.
-// Vite serves files from /node_modules correctly via ?url import.
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+// The PDF reader is large, so it is loaded only when someone picks a PDF.
+async function loadPdfjs() {
+  const [pdfjs, { default: workerUrl }] = await Promise.all([
+    import("pdfjs-dist"),
+    import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+  ]);
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  return pdfjs;
+}
 
 // ── Extract text from a File object (from <input type="file">) ────────────────
 export async function extractTextFromPDF(file) {
+  const pdfjs = await loadPdfjs();
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
 
@@ -53,18 +57,19 @@ export async function extractResumeText(file) {
     return extractTextFromTxt(file);
   }
 
-  // .docx — read as text (works for simple docx; for complex formatting
-  // a proper docx parser like mammoth would be needed, but adds 200KB).
-  // For portfolio use, plain text extraction covers 90% of cases.
-  if (name.endsWith(".docx") || name.endsWith(".doc")) {
+  // A .docx file is a zip archive, so it has to be unpacked. The reader is
+  // loaded only when someone actually picks a Word file.
+  if (name.endsWith(".docx")) {
     try {
-      return await extractTextFromTxt(file);
+      const { default: mammoth } = await import("mammoth");
+      const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      return value;
     } catch {
-      throw new Error("Could not read .docx file. Try saving as .txt or .pdf first.");
+      throw new Error("Could not read that Word file. Save it as PDF or TXT and try again.");
     }
   }
 
-  throw new Error(`Unsupported file type: ${name.split(".").pop().toUpperCase()}. Use PDF or TXT.`);
+  throw new Error(`Unsupported file type: ${name.split(".").pop().toUpperCase()}. Use PDF, DOCX or TXT.`);
 }
 
 // ── Validate extracted text is usable ────────────────────────────────────────
