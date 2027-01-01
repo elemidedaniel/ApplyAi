@@ -13,6 +13,8 @@ const DEFAULT = {
   profile: EMPTY_PROFILE,
   cv: null,
   jobs: null,
+  startups: null,
+  startupAreas: "AI, developer tools, testing, small business, fintech",
   analyses: {},
   cvColour: "",
   outreach: {},

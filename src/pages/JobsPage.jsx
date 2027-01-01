@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Search, ExternalLink } from "lucide-react";
 import { useStore } from "../store/useAppStore.jsx";
 import { PageHead, RunButton, ErrorNote, Working } from "../components/ui.jsx";
+import Startups from "../components/Startups.jsx";
 
 const ACCESS = { open: ["Open to you", "tag-good"], unclear: ["Check location", "tag-warn"], excluded: ["Location excluded", "tag-bad"] };
 
 export default function JobsPage() {
+  const [view, setView] = useState("boards");
   const { profile, setProfile, jobs, set, addJob, tracker } = useStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +33,17 @@ export default function JobsPage() {
 
   return (
     <div className="stack">
-      <PageHead title="Find jobs">Live remote postings from Remotive, Jobicy, Himalayas, Remote OK and We Work Remotely. No AI is used, so no job is invented.</PageHead>
+      <PageHead title="Find jobs">Live postings and startups from public sources. No AI is used here, so nothing is invented.</PageHead>
+
+      <div className="actions" role="group" aria-label="What to search">
+        {[["boards", "Job boards"], ["startups", "Startups"]].map(([id, name]) => (
+          <button key={id} type="button" className={`btn ${view === id ? "btn-primary" : ""}`} aria-pressed={view === id} onClick={() => setView(id)}>{name}</button>
+        ))}
+      </div>
+
+      {view === "startups" ? <Startups /> : (
+      <>
+      <p className="small muted">Remote roles from Remotive, Jobicy, Himalayas, Remote OK and We Work Remotely.</p>
 
       <form className="paper stack" onSubmit={search}>
         <label className="field">
@@ -108,6 +120,8 @@ export default function JobsPage() {
             </article>
           ))}
         </>
+      )}
+      </>
       )}
     </div>
   );
