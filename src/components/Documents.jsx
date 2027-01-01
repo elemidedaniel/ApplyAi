@@ -1,11 +1,13 @@
 import { useId, useRef, useState } from "react";
 import { Upload, FileCheck2, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useStore } from "../store/useAppStore.jsx";
+import { hasContent } from "../lib/profile.js";
 import { extractResumeText, validateResumeText } from "../lib/parsePDF.js";
 import { ErrorNote } from "./ui.jsx";
 
 export function ResumeInput() {
-  const { resumeText, resumeFile, set, setResult } = useStore();
+  const { resumeText, resumeFile, set, setResult, profile } = useStore();
   const [reading, setReading] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
@@ -35,6 +37,23 @@ export function ResumeInput() {
     setError("");
     try { validateResumeText(draft); save(draft.trim(), "Pasted text"); setDraft(""); }
     catch { setError("That is too short to be a resume. Paste the whole thing."); }
+  }
+
+  // Once a profile is saved, every tool reads it, so there is nothing to upload here.
+  if (hasContent(profile)) {
+    return (
+      <section className="paper stack">
+        <h2>Your resume</h2>
+        <div className="file">
+          <FileCheck2 size={20} aria-hidden="true" className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">Using your saved profile</p>
+            <p className="small muted">{profile.experience.length} roles, {profile.projects.length} projects</p>
+          </div>
+          <Link to="/profile" className="btn btn-sm">Edit</Link>
+        </div>
+      </section>
+    );
   }
 
   return (

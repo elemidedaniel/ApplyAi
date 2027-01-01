@@ -20,7 +20,11 @@ export default function CoverLetterPage() {
 
   async function handleGenerate() {
     setLoading(true); setError("");
-    try { setResult("coverLetter", await getCoverLetter({ resumeText, jobDescription, tone })); }
+    try {
+      const { letter: text, flags } = await getCoverLetter({ resumeText, jobDescription, tone });
+      setResult("coverLetter", text);
+      setResult("coverLetterFlags", flags);
+    }
     catch (e) { setError(e.message); }
     finally { setLoading(false); }
   }
@@ -55,6 +59,14 @@ export default function CoverLetterPage() {
             <h2>Draft <span className="small muted font-normal">{letter.split(/\s+/).filter(Boolean).length} words</span></h2>
             <CopyButton text={letter} label="Copy letter" />
           </div>
+          {results.coverLetterFlags?.length > 0 && (
+            <div className="notice notice-warn mb-3">
+              <div>
+                <p className="font-semibold">Check these lines. Your profile may not support them:</p>
+                <ul className="bullets mt-1">{results.coverLetterFlags.map((f) => <li key={f}>{f}</li>)}</ul>
+              </div>
+            </div>
+          )}
           <div className="doc-frame" tabIndex={0} role="region" aria-label="Cover letter draft">
             <div className="sheet-doc">{letter}</div>
           </div>

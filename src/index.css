@@ -95,7 +95,7 @@
   }
   .brand { display: inline-flex; align-items: baseline; gap: 0.125rem; font-family: var(--doc); font-weight: 700; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
   .brand mark { background: var(--mark); color: var(--on-mark); padding: 0 0.2em; border-radius: 3px; }
-  .content { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1rem calc(var(--tabbar) + env(safe-area-inset-bottom) + 2rem); }
+  .content { width: 100%; min-width: 0; max-width: 68rem; margin: 0 auto; padding: 1.25rem 1rem calc(var(--tabbar) + env(safe-area-inset-bottom) + 2rem); }
 
   .tabbar {
     position: fixed; inset: auto 0 0 0; z-index: 30;

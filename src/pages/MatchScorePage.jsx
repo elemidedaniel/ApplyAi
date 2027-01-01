@@ -1,87 +1,48 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Target } from "lucide-react";
 import { useStore } from "../store/useAppStore.jsx";
-import { getMatchScore } from "../lib/gemini.js";
-import { PageHead, RunButton, ErrorNote, Working, NeedsInputs } from "../components/ui.jsx";
+import { PageHead, RunButton, ErrorNote, Working } from "../components/ui.jsx";
+import { JobInput } from "../components/Documents.jsx";
+import Fit from "../components/Fit.jsx";
+import { analyse, analysisKey, remember } from "../lib/tailor.js";
+import { hasContent } from "../lib/profile.js";
 
 export default function MatchPage() {
-  const { resumeText, jobDescription, results, setResult } = useStore();
+  const { profile, jobDescription, analyses, set, setResult } = useStore();
   const [loading, setLoading] = useState(false);
+  const [wait, setWait] = useState(0);
   const [error, setError] = useState("");
-  const result = results.matchScore;
+  const usable = hasContent(profile);
+  const ready = jobDescription.trim().length > 80;
+  const analysis = usable && ready ? analyses[analysisKey(profile, jobDescription)] : null;
 
-  async function handleRun() {
+  async function run() {
     setLoading(true); setError("");
-    try { setResult("matchScore", await getMatchScore({ resumeText, jobDescription })); }
-    catch (e) { setError(e.message); }
-    finally { setLoading(false); }
+    try {
+      const found = await analyse(profile, jobDescription, analyses, setWait);
+      set({ analyses: remember(analyses, found) });
+      setResult("matchScore", { score: found.score });
+    } catch (e) { setError(e.message); }
+    setLoading(false); setWait(0);
   }
-
-  const verdict = result && (result.score >= 75 ? "Strong match" : result.score >= 50 ? "Partial match" : "Weak match");
 
   return (
     <div className="stack">
-      <PageHead title="Match score">An estimate of how your resume reads against this job. It is a guide, not a hiring decision.</PageHead>
-      <NeedsInputs />
-      <div className="actions">
-        <RunButton onClick={handleRun} loading={loading} disabled={!resumeText || !jobDescription} busyLabel="Scoring…" icon={Target}>
-          {result ? "Score again" : "Score my resume"}
-        </RunButton>
-      </div>
+      <PageHead title="Match score">How your saved profile covers this job, with the evidence for each point.</PageHead>
+      {!usable && <p className="notice notice-warn">Add your experience in <Link to="/profile">My profile</Link> first.</p>}
+      <JobInput />
+      {!analysis && (
+        <div className="actions">
+          <RunButton onClick={run} loading={loading} disabled={!usable || !ready} busyLabel="Reading…" icon={Target}>Score this job</RunButton>
+        </div>
+      )}
       <ErrorNote message={error} />
-      {loading && <Working label="Reading your resume against the job post" />}
-
-      {result && !loading && (
+      {loading && <Working label={wait ? `Free AI limit: continuing in ${wait}s` : "Reading your profile against the job post"} />}
+      {analysis && (
         <>
-          <section className="paper score">
-            <p className="score-num"><span>{result.score}</span></p>
-            <div className="min-w-0 flex-1 basis-60">
-              <h2>{verdict}, out of 100</h2>
-              <p className="muted mt-1">{result.verdict}</p>
-            </div>
-          </section>
-
-          <div className="split">
-            <div className="stack">
-              <section className="paper">
-                <h2 className="mb-3">What helps you</h2>
-                <ul className="list">{result.strengths?.map((s) => <li key={s}>{s}</li>)}</ul>
-              </section>
-              <section className="paper">
-                <h2 className="mb-3">What to work on</h2>
-                <ul className="list">{result.gaps?.map((g) => <li key={g}>{g}</li>)}</ul>
-              </section>
-              {result.redFlags?.length > 0 && (
-                <section className="paper">
-                  <h2 className="mb-3">Check before you apply</h2>
-                  <ul className="list">{result.redFlags.map((f) => <li key={f}>{f}</li>)}</ul>
-                </section>
-              )}
-            </div>
-
-            <div className="stack">
-              <section className="paper">
-                <h2 className="mb-3">Score by area</h2>
-                <ul className="list">
-                  {Object.entries(result.breakdown ?? {}).map(([key, val]) => (
-                    <li key={key}>
-                      <div className="mb-1.5 flex justify-between font-semibold">
-                        <span className="capitalize">{key}</span><span>{val.score ?? 0}</span>
-                      </div>
-                      <div className="meter" aria-hidden="true"><i style={{ width: `${val.score ?? 0}%` }} /></div>
-                      <p className="small muted mt-1.5">{val.comment}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              {result.tone && (
-                <section className="paper">
-                  <h2 className="mb-1 capitalize">{result.tone.culture} culture</h2>
-                  <p className="small muted">{result.tone.description}</p>
-                </section>
-              )}
-            </div>
-          </div>
+          <Fit analysis={analysis} jd={jobDescription} />
+          <Link to="/resume" className="btn btn-primary self-start">Write a CV for this job</Link>
         </>
       )}
     </div>

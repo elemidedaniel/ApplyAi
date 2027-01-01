@@ -6,7 +6,7 @@ import { PAGES } from "../components/pages.js";
 import { PageHead } from "../components/ui.jsx";
 import { STATUS_TAG } from "./TrackerStatus.js";
 
-const TOOLS = ["/match", "/resume", "/skill-gap", "/cover-letter", "/linkedin", "/interview", "/salary"];
+const TOOLS = ["/profile", "/jobs", "/resume", "/match", "/skill-gap", "/cover-letter", "/linkedin", "/interview", "/salary"];
 
 function isDone(value) {
   if (Array.isArray(value)) return value.length > 0;
@@ -14,7 +14,7 @@ function isDone(value) {
 }
 
 export default function DashboardPage() {
-  const { resumeText, jobDescription, results, tracker } = useStore();
+  const { resumeText, jobDescription, results, tracker, cv } = useStore();
   const ready = Boolean(resumeText && jobDescription);
   const score = results.matchScore?.score;
 
@@ -48,7 +48,7 @@ export default function DashboardPage() {
                       <strong className="block">{label}</strong>
                       <span className="small muted block">{does}</span>
                     </span>
-                    {isDone(results[result]) && <span className="tag tag-good"><Check size={12} aria-hidden="true" />Done</span>}
+                    {(isDone(results[result]) || (path === "/resume" && cv)) && <span className="tag tag-good"><Check size={12} aria-hidden="true" />Done</span>}
                     <ChevronRight size={17} aria-hidden="true" />
                   </Link>
                 </li>

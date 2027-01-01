@@ -3,8 +3,20 @@ import { Plus, Trash2, ExternalLink, Pencil } from "lucide-react";
 import { useStore } from "../store/useAppStore.jsx";
 import { PageHead } from "../components/ui.jsx";
 import { STATUSES } from "./TrackerStatus.js";
+import { save } from "../lib/cv.js";
 
-const EMPTY_FORM = { company: "", role: "", url: "", status: "Saved", notes: "" };
+const EMPTY_FORM = { company: "", role: "", url: "", status: "Saved", followUp: "", notes: "" };
+
+const today = () => new Date().toLocaleDateString("en-CA");
+const isDue = (job) => job.followUp && job.followUp <= today() && !["Offer", "Rejected"].includes(job.status);
+
+function exportCSV(rows) {
+  const cols = ["company", "role", "status", "date", "followUp", "url", "notes"];
+  // A leading =, +, - or @ would run as a formula in a spreadsheet.
+  const cell = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+  save(new Blob([csv], { type: "text/csv" }), "applications.csv");
+}
 
 /** Only web links are clickable; a pasted "example.com/job" gets https://. */
 function safeUrl(url) {
@@ -75,7 +87,12 @@ export default function TrackerPage() {
           <button type="button" className="btn btn-primary" onClick={() => open(null)}>
             <Plus size={17} aria-hidden="true" /> Add application
           </button>
+          {tracker.length > 0 && <button type="button" className="btn" onClick={() => exportCSV(tracker)}>Export CSV</button>}
         </div>
+      )}
+
+      {tracker.some(isDue) && (
+        <p className="notice notice-warn">Follow up now: {tracker.filter(isDue).map((j) => j.company || j.role).join(", ")}</p>
       )}
 
       {form && (
@@ -88,6 +105,7 @@ export default function TrackerPage() {
             <label className="field"><span>Status</span>
               <select className="input" {...field("status")}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
             </label>
+            <label className="field"><span>Follow up on (optional)</span><input className="input" type="date" {...field("followUp")} /></label>
           </div>
           <label className="field"><span>Notes (optional)</span><textarea className="input" rows={3} {...field("notes")} /></label>
           {error && <p className="notice notice-bad" role="alert">{error}</p>}
@@ -138,6 +156,7 @@ export default function TrackerPage() {
                     </div>
                   </div>
                 </div>
+                {job.followUp && <p className={`small mt-1.5 ${isDue(job) ? "font-semibold" : "muted"}`}>Follow up {job.followUp}</p>}
                 {job.notes && <p className="small muted mt-1.5 whitespace-pre-wrap">{job.notes}</p>}
               </li>
             );

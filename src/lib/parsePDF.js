@@ -23,9 +23,9 @@ export async function extractTextFromPDF(file) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
     const pageText = content.items
-      .map((item) => ("str" in item ? item.str : ""))
+      .map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : ""))
       .join(" ")
-      .replace(/\s+/g, " ")
+      .replace(/[ \t]+/g, " ")
       .trim();
     pages.push(pageText);
   }
@@ -68,6 +68,8 @@ export async function extractResumeText(file) {
       throw new Error("Could not read that Word file. Save it as PDF or TXT and try again.");
     }
   }
+
+  if (name.endsWith(".md")) return extractTextFromTxt(file);
 
   throw new Error(`Unsupported file type: ${name.split(".").pop().toUpperCase()}. Use PDF, DOCX or TXT.`);
 }

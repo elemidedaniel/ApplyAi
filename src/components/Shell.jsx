@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Home, FileText, Target, Kanban, Menu, X } from "lucide-react";
+import { Home, FileText, Briefcase, Kanban, Menu, X } from "lucide-react";
 import { NAV_GROUPS, PAGES } from "./pages.js";
 
-const TABS = ["/", "/resume", "/match", "/tracker"];
-const TAB_ICONS = { "/": Home, "/resume": FileText, "/match": Target, "/tracker": Kanban };
-const TAB_LABELS = { "/": "Home", "/resume": "Resume", "/match": "Match", "/tracker": "Tracker" };
+const TABS = ["/", "/jobs", "/resume", "/tracker"];
+const TAB_ICONS = { "/": Home, "/jobs": Briefcase, "/resume": FileText, "/tracker": Kanban };
+const TAB_LABELS = { "/": "Home", "/jobs": "Jobs", "/resume": "CV", "/tracker": "Tracker" };
 
 function Brand() {
   return <Link to="/" className="brand">Apply<mark>AI</mark></Link>;
@@ -48,7 +48,7 @@ export default function Shell({ children }) {
         <div className="px-3 pb-6"><Brand /></div>
         <nav aria-label="Main"><NavList /></nav>
         <p className="muted mt-auto px-3 pt-6 text-xs">
-          Saved in this browser. When you run a tool, your resume and the job post are sent to Groq to write the result.
+          Saved in this browser. When you run a tool, your experience and the job post are sent to Groq to write the result.
         </p>
       </aside>
 
@@ -80,7 +80,7 @@ export default function Shell({ children }) {
         </div>
         <nav aria-label="All pages"><NavList onPick={close} /></nav>
         <p className="muted px-3 pt-4 text-xs">
-          Saved in this browser. When you run a tool, your resume and the job post are sent to Groq to write the result.
+          Saved in this browser. When you run a tool, your experience and the job post are sent to Groq to write the result.
         </p>
       </dialog>
     </div>
