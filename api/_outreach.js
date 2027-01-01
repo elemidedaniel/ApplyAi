@@ -46,7 +46,8 @@ ${clip(list(lines).map((l) => `${l.id}: ${clip(l.text, 200)}`).join("\n"), 4000)
    answers). For each: "problem" (one sentence), "why" it matters to their business, "quote" and
    "source" that it rests on, "solution" (what the candidate would do), "steps" (3 short concrete
    steps), "deliverable" (what they receive in a week or less), "lines" (CANDIDATE LINES ids that
-   prove the candidate can do it). Skip any problem the candidate has no line for.
+   prove the candidate can do it). Write "solution" and "steps" in plain words a non-engineer follows, naming
+   no technology and assuming nothing about how their product is built. Skip any problem the candidate has no line for.
 
 Return only JSON:
 {"summary":"","facts":[{"fact":"","quote":"","source":0}],"problems":[{"problem":"","why":"","quote":"","source":0,"solution":"","steps":[""],"deliverable":"","lines":["E1"]}]}`,
@@ -74,7 +75,7 @@ Return only JSON:
 
 export async function writeEmail({ company = "", role = "Founder", goal = "", problem = {}, facts = [], proofLine = "", profile = "", observation = "", greeting = "", person = "", instruction = "" }, { askJSON }) {
   const sources = [profile, ...list(facts), proofLine, problem.quote, problem.problem, problem.solution, ...list(problem.steps), problem.deliverable].join(" ");
-  const context = { company, facts: [...list(facts), problem.quote, problem.problem], observation, sources, greeting };
+  const context = { company, facts: [...list(facts), problem.quote, problem.problem], observation, sources, greeting, proofLine };
   const brief = `
 Write a cold email to the ${clip(role, 40)} of ${clip(company, 80)}. Goal: ${clip(goal, 200)}.
 
@@ -84,14 +85,14 @@ ${RULES.map((r) => `- ${r}`).join("\n")}
 SHAPE: (1) one line about them, (2) the problem and why it costs them, (3) what you would do, in words a
 busy non-engineer follows, (4) one easy question. 40 to 80 words. No greeting and no sign-off: those are added for you.
 - Write NOTHING about the candidate's past work or skills. Their own proof sentence is added for you.
-- Never name their technology, code, files or endpoints unless their own words do.
+- Say what their user would see change, not how you would code it. No technology, file type or code words, and
+  never assume how their product is built.
 ${observation.trim() ? "The candidate saw this problem first hand, so say what they saw." : "The candidate has NOT used the product. Word the problem as a possibility or question about products like theirs. Never say they tried, noticed or found anything."}
 
 THE PROBLEM: ${clip(problem.problem, 300)}
 WHY IT MATTERS: ${clip(problem.why, 300)}
 BASED ON THEIR WORDS: ${clip(problem.quote, 300)}
 WHAT YOU WOULD DO: ${clip(problem.solution, 300)}
-HOW: ${clip(list(problem.steps).join("; "), 500)}
 THEY RECEIVE: ${clip(problem.deliverable, 200)}
 OBSERVATION: ${clip(observation, 800) || "none"}
 PROOF SENTENCE THAT WILL BE ADDED (do not repeat it): ${clip(proofLine, 400) || "none"}

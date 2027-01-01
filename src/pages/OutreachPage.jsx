@@ -8,7 +8,7 @@ import { clean, hasContent } from "../lib/profile.js";
 import { tidyCase } from "../../shared/text.js";
 import { evidenceLines } from "../../shared/fit.js";
 import { profileText } from "../../shared/ground.js";
-import { checkEmail, proofSentence, RULES, wordCount } from "../../shared/outreach.js";
+import { checkEmail, closestProof, proofSentence, RULES, wordCount } from "../../shared/outreach.js";
 
 const GOALS = {
   trial: "Offer a small, clearly scoped trial piece of work",
@@ -59,11 +59,12 @@ export default function OutreachPage() {
   // Your proof is your own sentence: suggested from the point that fits this problem, editable by you.
   const work = lines.filter((l) => l.entry);
   const suggest = (line) => (line ? proofSentence(line.text.replace(/^[^|]*\|\s*/, ""), p.projects.find((x) => x.id === line.entry)?.name) : "");
-  const best = (problem?.lines || []).map((id) => work.find((l) => l.id === id)).find(Boolean) || work[0];
+  const cited = (problem?.lines || []).map((id) => work.find((l) => l.id === id)).filter(Boolean);
+  const best = closestProof([...cited, ...work], `${o.observation} ${problem?.problem || ""} ${problem?.solution || ""}`);
   const proofLine = o.proofLine ?? suggest(best);
   const facts = research?.facts.map((f) => f.quote) || [];
   const checks = email ? checkEmail(email, {
-    company: o.company, facts: [...facts, problem?.quote, problem?.problem], observation: o.observation, greeting,
+    company: o.company, facts: [...facts, problem?.quote, problem?.problem], observation: o.observation, greeting, proofLine,
     sources: [profileText(p), ...facts, proofLine, problem?.quote, problem?.solution, ...(problem?.steps || []), problem?.deliverable].join(" "),
   }) : [];
   const failed = checks.filter((c) => !c.pass);

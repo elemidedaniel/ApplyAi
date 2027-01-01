@@ -9,7 +9,7 @@ import { analyzeJob, writeCV, importExperience } from "../api/_grounded.js";
 import { eligibility, rank, titleMatches, SOURCES } from "../api/_jobs.js";
 import { researchCompany, writeEmail } from "../api/_outreach.js";
 import { publicURL, pageText, pageLinks } from "../api/_site.js";
-import { checkEmail, withProof, proofSentence } from "../shared/outreach.js";
+import { checkEmail, withProof, proofSentence, closestProof } from "../shared/outreach.js";
 
 const source = "QA Engineer. TELUS. Executed test cases and checked outputs against requirements, logging defects with clear steps to reproduce. Reviewed 500 outputs in Python.";
 
@@ -212,4 +212,13 @@ test("pasted research is used even when the website is long, and is marked", asy
   const out = await researchCompany({ website: "acme.io", about: "Acme raised a seed round in June." }, model, async () => long);
   assert.ok(seen.includes("raised a seed round in June"));
   assert.equal(out.facts[0].url, "your research");
+});
+
+test("technical words are caught and the closest proof is suggested", () => {
+  const draft = { subject: "Repeated order", body: "I would hash each CSV row via the existing FastAPI endpoint." };
+  const plain = checkEmail(draft, { observation: "I uploaded a sales sheet." }).find((c) => c.name === "Plain words");
+  assert.equal(plain.pass, false);
+  assert.ok(checkEmail(draft, { observation: "Their FastAPI endpoint takes CSV and could hash it." }).find((c) => c.name === "Plain words").pass);
+  const work = [{ text: "Implemented a RAG pipeline with ChromaDB." }, { text: "PayFlow | Stops the same sales transaction being counted twice." }];
+  assert.equal(closestProof(work, "A repeated order was counted twice in the sales total").text, work[1].text);
 });

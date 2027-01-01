@@ -42,10 +42,23 @@ export function proofSentence(point, project = "") {
   return `${text}.`;
 }
 
+// Words a busy founder should not have to read, unless they used them first.
+const JARGON = /\b(fastapi|django|react|python|node\.js|postgres\w*|chromadb|csv|api|endpoint|hash\w*|checksum|rag|embedding\w*|pipeline|validation layer|backend|frontend|vector\w*|schema|llm)\b/gi;
+
+export const jargon = (message, theirWords = "") => [...new Set(String(message).match(JARGON) || [])].filter((w) => !norm(theirWords).includes(norm(w)));
+
+/** The point of yours that has most in common with the problem, preferring projects. */
+export function closestProof(work, problemText) {
+  const stems = (s) => new Set(norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 3).map((w) => w.slice(0, 5)));
+  const wanted = stems(problemText);
+  const score = (line) => [...stems(line.text)].filter((w) => wanted.has(w)).length;
+  return [...work].sort((a, b) => score(b) - score(a))[0];
+}
+
 export const wordCount = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /** Returns every rule with pass or fail. `body` is the message without greeting and signature. */
-export function checkEmail({ subject = "", body = "" }, { company = "", facts = [], observation = "", sources = "", greeting = "" }) {
+export function checkEmail({ subject = "", body = "" }, { company = "", facts = [], observation = "", sources = "", greeting = "", proofLine = "" }) {
   const first = body.split(/(?<=[.!?])\s+/)[0] || "";
   const theirs = [company, ...facts].join(" ");
   const shares = norm(first).split(/[^a-z0-9]+/).filter((w) => w.length > 4).some((w) => norm(theirs).includes(w));
@@ -53,6 +66,7 @@ export function checkEmail({ subject = "", body = "" }, { company = "", facts = 
   const known = new Set(numbers(`${sources} ${observation}`));
   const unknown = numbers(`${subject} ${body}`).filter((n) => !known.has(n));
   const words = wordCount(body);
+  const technical = jargon(`${subject} ${proofLine ? body.replace(proofLine, " ") : body}`, theirs + " " + observation);
   const asks = (body.match(/\?/g) || []).length;
   const subjectWords = wordCount(subject);
   const rule = (name, pass, fix) => ({ name, pass: Boolean(pass), fix });
@@ -63,6 +77,7 @@ export function checkEmail({ subject = "", body = "" }, { company = "", facts = 
     rule("Subject", subjectWords >= 2 && subjectWords <= 8 && !/job|opportunity|application|quick question|!/i.test(subject) && subject !== subject.toUpperCase(), "Use 2 to 8 specific words, with no 'job' or 'opportunity'."),
     rule("No filler or flattery", !filler.length, `Cut: ${filler.join(", ")}.`),
     rule("Honest about testing", observation.trim() || !USED.test(body), "It says you used or noticed something, but you have not written what you saw."),
+    rule("Plain words", !technical.length, `Say it without: ${technical.join(", ")}. You do not know how their product is built.`),
     rule("No made-up numbers", !unknown.length, `Not in your notes or their site: ${unknown.join(", ")}.`),
     rule("Addressed to a person", greeting && !/there|team/i.test(greeting), "Find the founder's name. 'Hi there' is often ignored."),
   ];
