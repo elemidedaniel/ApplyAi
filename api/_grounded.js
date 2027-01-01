@@ -1,5 +1,6 @@
 // Features that write about you. A writer model drafts, then code and a second model
 // check each sentence against what you saved. Anything unsupported is not used.
+import { familyFor } from "../shared/skills.js";
 import { problems, numbers, norm, covers, variants, BUZZWORDS } from "../shared/ground.js";
 import { cleanStack } from "../shared/text.js";
 
@@ -50,7 +51,7 @@ Return only JSON:
     seen.add(key);
     requirements.push({ term, kind: r.kind === "soft" ? "soft" : "hard", must: r.must === true, level: String(r.level), quote: String(r.quote ?? ""), lines: Array.isArray(r.lines) ? r.lines.map(String) : [] });
   }
-  return { role: found(data.role), company: found(data.company), family: FAMILY.includes(data.family) ? data.family : "general", requirements: requirements.slice(0, 18) };
+  return { role: found(data.role), company: found(data.company), family: familyFor(found(data.role), data.family), requirements: requirements.slice(0, 18) };
 }
 
 /** Facts that code can settle without a model. Wording is free; numbers, tools and titles are not. */
@@ -63,13 +64,16 @@ async function audit(items, askJSON, profile = "") {
 You are a strict fact checker. For each item, compare CLAIM with SOURCE. Report it only if CLAIM
 states something SOURCE does not: a new fact, tool, result, purpose, scale, setting (such as
 "production" or "regulated") or level of responsibility. Different wording for the same fact is fine,
-and leaving detail out is fine. An item without its own SOURCE is checked against PROFILE.
+and leaving detail out is fine. Calling one thing an example of another that
+PROFILE does not say it is (for instance a tender platform as an "evaluation tool") is unsupported. An item without its own SOURCE is checked against PROFILE.
 ${profile ? `\nPROFILE:\n${clip(profile, 6000)}\n` : ""}
 ${items.map((c) => `KEY ${c.key}\n${c.source ? `SOURCE: ${clip(c.source, 1500)}\n` : ""}CLAIM: ${clip(c.text, 500)}`).join("\n\n")}
 
 Return only JSON: {"unsupported":[{"key":"","phrase":""}]}`, { role: "checker", maxTokens: 1500, temperature: 0 });
   return new Map((Array.isArray(data.unsupported) ? data.unsupported : []).map((u) => [String(u.key), String(u.phrase || "added a claim")]));
 }
+
+const BOASTS = /\b(extensive|proven|seasoned|deep|vast)\s+/gi;
 
 const sentences = (s) => String(s ?? "").trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(Boolean);
 
@@ -81,6 +85,8 @@ You are an experienced CV writer tailoring one CV for one job (${clip(role, 100)
 SUMMARY: write 3 sentences, 45 to 70 words, in the same voice and person as VOICE. Open with who the
 candidate is for THIS kind of job, then the two pieces of evidence that matter most to it, then how
 they work. A reader in a different field should see a different summary. Use only FACTS.
+No boasting words (extensive, proven, seasoned, expert, passionate). Never list a project as an example of
+something FACTS do not call it.
 
 BULLETS: rewrite each so the part this job cares about comes first, in natural English, one sentence,
 under 30 words, starting with a verb. Use the job's word only where it means exactly the same thing.
@@ -120,7 +126,8 @@ Return only JSON: {"headline":"","summary":"","bullets":[{"key":"","text":""}],"
     else claims.push({ key: b.key, text, source: b.original });
   }
   const summary = [];
-  sentences(data.summary).forEach((text, i) => {
+  sentences(data.summary).forEach((raw, i) => {
+    const text = raw.replace(BOASTS, "");
     const why = hardProblems(text, `${facts} ${voice}`);
     if (why.length) rejected.push({ rejected: text, reason: why[0] });
     else summary.push({ key: `summary${i}`, text });

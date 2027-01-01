@@ -1,3 +1,4 @@
+import { familyFor } from "../shared/skills.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { problems, hasTerm } from "../shared/ground.js";
@@ -221,4 +222,17 @@ test("technical words are caught and the closest proof is suggested", () => {
   assert.ok(checkEmail(draft, { observation: "Their FastAPI endpoint takes CSV and could hash it." }).find((c) => c.name === "Plain words").pass);
   const work = [{ text: "Implemented a RAG pipeline with ChromaDB." }, { text: "PayFlow | Stops the same sales transaction being counted twice." }];
   assert.equal(closestProof(work, "A repeated order was counted twice in the sales total").text, work[1].text);
+});
+
+test("a quality role keeps the QA job and evaluation headline", () => {
+  const profile = { basics: {}, maxExperience: 3, projects: [], education: [], certifications: [], softSkills: [], skills: ["RAG", "Retrieval-augmented generation", "LLM evaluation"],
+    experience: [["kevco", "AI Product Engineer", "Built an API."], ["m2", "AI Image Quality Assurance Specialist", "Evaluated visual outputs for quality."], ["m1", "AI Evaluation Specialist", "Reviewed outputs."], ["telus", "QA Engineer", "Executed test cases."]]
+      .map(([id, title, b]) => ({ id, title, company: id, bullets: [b] })) };
+  const lines = evidenceLines(profile);
+  const cite = (id) => lines.filter((l) => l.entry === id).map((l) => l.id);
+  const draft = draftCV(profile, { role: "AI Quality Analyst", family: familyFor("AI Quality Analyst", "general"), lines,
+    requirements: [{ term: "AI evaluation", kind: "hard", must: true, level: "strong", lines: cite("m1") }, { term: "testing", kind: "hard", must: true, level: "strong", lines: cite("telus") }] });
+  assert.deepEqual(draft.experience.filter((e) => e.on).map((e) => e.id).sort(), ["kevco", "m1", "telus"]);
+  assert.equal(draft.headline, "AI Evaluation Specialist");
+  assert.ok(!JSON.stringify(draft.skillGroups).includes("Retrieval-augmented"));
 });

@@ -22,7 +22,10 @@ export const HEADLINES = {
   support: "Computer Science Graduate", design: "Technical Illustrator", general: "Computer Science Graduate",
 };
 
-const words = (s) => new Set(norm(s).split(/[^a-z0-9+#]+/).filter((w) => w.length > 1).map((w) => w.slice(0, 6)));
+// "QA Engineer" has to match a post asking for a "Quality Analyst".
+const spelled = (s) => String(s).replace(/\bQA\b/gi, "quality assurance");
+
+const words = (s) => new Set(norm(spelled(s)).split(/[^a-z0-9+#]+/).filter((w) => w.length > 1).map((w) => w.slice(0, 6)));
 
 const sorted = (list, score) => list.map((item, i) => [score(item, i), i, item]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
 
@@ -47,7 +50,17 @@ export function draftCV(profile, analysis) {
   const rankedRoles = sorted(profile.experience, entryScore).map((x) => x[2]);
   const max = Math.max(1, profile.maxExperience || 4);
   // Your latest role always stays, then the most relevant ones.
-  const roleIds = new Set([profile.experience[0], ...rankedRoles].filter(Boolean).map((e) => e.id).filter((id, i, a) => a.indexOf(id) === i).slice(0, max));
+  // After that, each pick should prove something the chosen roles do not prove yet.
+  const proves = (e) => requirements.filter((r) => r.kind !== "soft" && (r.lines || []).some((id) => at.get(id)?.entry === e.id));
+  const chosen = profile.experience.slice(0, 1);
+  const covered = new Set(chosen.flatMap(proves));
+  while (chosen.length < Math.min(max, profile.experience.length)) {
+    const gain = (e) => proves(e).filter((r) => !covered.has(r)).reduce((sum, r) => sum + weight(r) * 10, 0) + entryScore(e);
+    const next = sorted(rankedRoles.filter((e) => !chosen.includes(e)), gain)[0][2];
+    proves(next).forEach((r) => covered.add(r));
+    chosen.push(next);
+  }
+  const roleIds = new Set(chosen.map((e) => e.id));
   const rankedProjects = sorted(profile.projects, entryScore).map((x) => x[2]);
   const projectIds = new Set(rankedProjects.slice(0, 2).map((e) => e.id));
 

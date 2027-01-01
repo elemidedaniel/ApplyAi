@@ -6,7 +6,7 @@ import { evidenceLines, settle, score, hash } from "../../shared/fit.js";
 import { profileText } from "../../shared/ground.js";
 import { activeBullets, applyWriting } from "../../shared/select.js";
 
-export const analysisKey = (profile, jd) => hash(`v2|${jd.trim()}|${JSON.stringify(evidenceLines(clean(profile)))}`);
+export const analysisKey = (profile, jd) => hash(`v3|${jd.trim()}|${JSON.stringify(evidenceLines(clean(profile)))}`);
 
 export async function analyse(profile, jd, saved = {}, onWait) {
   const p = clean(profile);
